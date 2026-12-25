@@ -30,7 +30,7 @@ export default function Page() {
       <ScrollGpuScene />
       <Scanlines />
       <Navbar />
-      <main>
+      <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
         <CodeTicker />
         <Mission />

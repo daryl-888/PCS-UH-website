@@ -1,5 +1,3 @@
-"use client";
-
 import { CheckCircle2 } from "lucide-react";
 import SectionLabel from "@/components/SectionLabel";
 import TerminalCard from "@/components/TerminalCard";
@@ -16,7 +14,7 @@ export default function Sponsors() {
       <div className="mx-auto max-w-site px-4 sm:px-6 lg:px-10">
         <Reveal>
           <SectionLabel
-            code="SEC.06 // PARTNERSHIPS"
+            code="SEC.04 // PARTNERSHIPS"
             title="Sponsor the Compute Pipeline"
             subtitle="UH PCS partners with companies interested in GPU computing, AI infrastructure, high-performance systems, and technical student talent."
           />

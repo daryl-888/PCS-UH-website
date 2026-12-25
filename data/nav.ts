@@ -14,18 +14,20 @@ export const navLinks: NavLink[] = [
   { label: "Sponsor", href: "/sponsor", cmd: "05" },
 ];
 
-/** Landing-page-only in-page anchors, used for the scroll-spy on `/`. */
-export const landingSections = [
-  { id: "home", label: "Home" },
-  { id: "mission", label: "Mission" },
-  { id: "offer", label: "Offer" },
-  { id: "github", label: "GitHub" },
-  { id: "join", label: "Join" },
-];
-
-export const GITHUB_URL = "https://github.com/uh-pcs"; // TODO: replace with real org URL
-export const MEMBERSHIP_FORM_URL = "https://forms.gle/pUnpEViWWytWnwxQA";
-export const DISCORD_URL = "#"; // TODO: replace with Discord invite
-export const LINKEDIN_URL = "#"; // TODO: replace with LinkedIn page
-export const INSTAGRAM_URL = "#"; // TODO: replace with Instagram
+export const SITE_URL = "https://uh-pcs.org";
 export const CONTACT_EMAIL = "contact@uh-pcs.org";
+export const GITHUB_URL = "https://github.com/uh-pcs";
+export const MEMBERSHIP_FORM_URL = "https://forms.gle/pUnpEViWWytWnwxQA";
+
+// Leave a link as `null` until the real URL exists: everything that renders
+// it (footer, final CTA) hides itself, and reappears once a URL is set.
+export const DISCORD_URL: string | null = null;
+export const LINKEDIN_URL: string | null = null;
+export const INSTAGRAM_URL: string | null = null;
+
+/** `mailto:` link to the club inbox, with an optional pre-filled subject. */
+export function contactMailto(subject?: string) {
+  return subject
+    ? `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}`
+    : `mailto:${CONTACT_EMAIL}`;
+}

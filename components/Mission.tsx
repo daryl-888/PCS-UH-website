@@ -6,6 +6,7 @@ import AnimatedGrid from "@/components/AnimatedGrid";
 import CodeTickerVertical from "@/components/CodeTickerVertical";
 import DecodeText from "@/components/DecodeText";
 import TerminalCard from "@/components/TerminalCard";
+import SectionLabel from "@/components/SectionLabel";
 import Reveal from "@/components/Reveal";
 
 const pillars = [
@@ -45,20 +46,12 @@ export default function Mission() {
         <div className="lg:grid lg:grid-cols-12">
           <div className="lg:col-span-5 lg:col-start-8">
             <Reveal>
-              <div className="mb-3 flex items-center gap-3">
-                <span className="h-px w-8 bg-lineActive" aria-hidden />
-                <span className="font-mono text-[11px] tracking-[0.28em] text-gpu">
-                  SEC.01 // MISSION
-                </span>
-              </div>
-              <h2 className="font-display text-3xl font-bold uppercase tracking-tight text-textPrimary sm:text-4xl md:text-5xl">
-                <DecodeText text="Our Mission" />
-              </h2>
-              <p className="mt-5 max-w-md text-base leading-relaxed text-textSecondary">
-                UH PCS closes the gap between traditional CS/ECE education
-                and the real-world demand for GPU computing, parallel
-                systems, and performance-focused engineering.
-              </p>
+              <SectionLabel
+                code="SEC.01 // MISSION"
+                title={<DecodeText text="Our Mission" />}
+                subtitle="UH PCS closes the gap between traditional CS/ECE education and the real-world demand for GPU computing, parallel systems, and performance-focused engineering."
+                className="mb-0 md:mb-0"
+              />
             </Reveal>
 
             <ul className="mt-12 space-y-8">

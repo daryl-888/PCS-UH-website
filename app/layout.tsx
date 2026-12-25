@@ -1,10 +1,26 @@
 import type { Metadata, Viewport } from "next";
+import { Chakra_Petch, Inter, JetBrains_Mono, Orbitron } from "next/font/google";
 import Providers from "@/components/Providers";
 import AskPCS from "@/components/AskPCS";
+import { SITE_URL } from "@/data/nav";
 import "./globals.css";
 
+const sans = Inter({ subsets: ["latin"], variable: "--font-sans" });
+const display = Chakra_Petch({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-display",
+});
+const hero = Orbitron({ subsets: ["latin"], variable: "--font-hero" });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
+const fontVariables = [sans, display, hero, mono].map((font) => font.variable).join(" ");
+
 export const metadata: Metadata = {
-  title: "UH Parallel Computing Society — The Future of Computing is Parallel",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "UH Parallel Computing Society — The Future of Computing is Parallel",
+    template: "%s — UH PCS",
+  },
   description:
     "The University of Houston Parallel Computing Society teaches students GPU computing, CUDA, parallel programming, and high-performance systems through workshops, projects, and industry events.",
   keywords: [
@@ -20,6 +36,7 @@ export const metadata: Metadata = {
     description:
       "The future of computing is parallel. Workshops, projects, and industry events for UH students.",
     type: "website",
+    siteName: "UH PCS",
   },
 };
 
@@ -33,28 +50,10 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="dark">
-      <head>
-        {/*
-          Fonts are loaded from Google Fonts at runtime so the project builds
-          in offline/CI environments. For production you can switch to
-          `next/font/google` (self-hosted, zero layout shift) — see README.
-        */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Chakra+Petch:wght@500;600;700&family=Orbitron:wght@700;800;900&family=JetBrains+Mono:wght@400;500&display=swap"
-          rel="stylesheet"
-        />
-        <style>{`:root{--font-sans:'Inter';--font-display:'Chakra Petch';--font-hero:'Orbitron';--font-mono:'JetBrains Mono';}`}</style>
-      </head>
+    <html lang="en" className={fontVariables}>
       <body className="font-sans">
         <a
-          href="#home"
+          href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:border focus:border-lineActive focus:bg-obsidian focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:text-mint"
         >
           Skip to content

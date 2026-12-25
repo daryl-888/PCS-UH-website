@@ -1,13 +1,20 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  // Output File Tracing — bundles only the deps each route actually needs
-  // into .next/standalone instead of shipping full node_modules. Required
-  // to stay under Azure Static Web Apps' 250MB hybrid-app limit and keeps
-  // the managed backend function's cold start small. No-op on Vercel.
+  // Bundles only the files each route needs into .next/standalone, which
+  // is what the Azure App Service workflow deploys.
   output: "standalone",
   async headers() {
     return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
       {
         // Static 3D asset never changes without a filename change — let
         // browsers/CDN cache it for a year instead of revalidating on

@@ -95,6 +95,45 @@ function interpolateStops(t: number, stops: number[], values: number[]) {
   return values[last];
 }
 
+/** Camera distance for a scroll position. Mobile stacks content instead of
+ *  dodging left/right, so it pulls back a bit further to keep the card from
+ *  dominating a small screen. */
+function cameraDistance(t: number, mobile: boolean) {
+  return interpolateStops(t, SCROLL_STOPS, POSE_ZOOM) * (mobile ? 1.2 : 1);
+}
+
+/** The card's full pose for a scroll position and canvas size. */
+function samplePose(t: number, size: { width: number; height: number }, mobile: boolean) {
+  // Mobile gets only a sliver of the lateral/depth drift (the layout stacks
+  // vertically there, so there's no side to dodge toward); desktop scales
+  // the drift with how much extra width the window has relative to the
+  // ~16:9 baseline it was tuned against.
+  const aspect = size.width / Math.max(size.height, 1);
+  const lateralScale = mobile ? 0.18 : THREE.MathUtils.clamp(aspect / BASE_ASPECT, 0.6, 1.45);
+  const at = (values: number[]) => interpolateStops(t, SCROLL_STOPS, values);
+  return {
+    rotX: at(POSE_X),
+    rotY: at(POSE_Y),
+    rotZ: at(POSE_Z),
+    x: at(POSE_TX) * lateralScale,
+    y: at(POSE_TY),
+    z: at(POSE_TZ) * lateralScale,
+    scale: at(POSE_SCALE),
+  };
+}
+
+function applyPose(group: THREE.Group, pose: ReturnType<typeof samplePose>) {
+  group.rotation.set(pose.rotX, pose.rotY, pose.rotZ);
+  group.position.set(pose.x, pose.y, pose.z);
+  group.scale.setScalar(pose.scale);
+}
+
+/** Converts a smoothing factor tuned per frame at 60fps into one for this
+ *  frame's actual duration, so motion looks the same at 60Hz and 120Hz. */
+function smoothing(perFrame: number, delta: number) {
+  return 1 - Math.pow(1 - perFrame, delta * 60);
+}
+
 /**
  * Generates studio reflections locally (no network HDR needed) so the
  * card's metals and plastics read as a premium product render.
@@ -103,7 +142,9 @@ function StudioEnvironment() {
   const { gl, scene } = useThree();
   useEffect(() => {
     const pmrem = new THREE.PMREMGenerator(gl);
-    const envMap = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    const room = new RoomEnvironment();
+    const envMap = pmrem.fromScene(room, 0.04).texture;
+    room.dispose();
     scene.environment = envMap;
     return () => {
       scene.environment = null;
@@ -152,25 +193,14 @@ function CameraRig({
   // from the Canvas's hardcoded initial camera z (POSE_ZOOM[0]) regardless
   // of actual scroll position, and visibly dollies into place over ~1s.
   useLayoutEffect(() => {
-    const targetZ =
-      interpolateStops(scrollProgress.get(), SCROLL_STOPS, POSE_ZOOM) *
-      (mobile ? 1.2 : 1);
-    camera.position.z = targetZ;
+    camera.position.z = cameraDistance(scrollProgress.get(), mobile);
   }, [camera, mobile, scrollProgress]);
 
-  useFrame(() => {
-    // Mobile stacks content instead of dodging left/right, so it doesn't
-    // need the wide lateral drift — pull back a bit further instead, to
-    // keep the card from dominating a small screen.
-    const targetZ =
-      interpolateStops(scrollProgress.get(), SCROLL_STOPS, POSE_ZOOM) *
-      (mobile ? 1.2 : 1);
-
-    if (paused) {
-      camera.position.z = targetZ;
-      return;
-    }
-    camera.position.z = THREE.MathUtils.lerp(camera.position.z, targetZ, 0.045);
+  useFrame((_, delta) => {
+    const targetZ = cameraDistance(scrollProgress.get(), mobile);
+    camera.position.z = paused
+      ? targetZ
+      : THREE.MathUtils.lerp(camera.position.z, targetZ, smoothing(0.045, delta));
   });
 
   return null;
@@ -316,55 +346,18 @@ function GpuCard({
   // noticeably as the card growing from a small idle scale up to its
   // real size.
   useLayoutEffect(() => {
-    if (!group.current) return;
-    const t = scrollProgress.get();
-    const aspect = size.width / Math.max(size.height, 1);
-    const lateralScale = mobile
-      ? 0.18
-      : THREE.MathUtils.clamp(aspect / BASE_ASPECT, 0.6, 1.45);
-
-    group.current.rotation.set(
-      interpolateStops(t, SCROLL_STOPS, POSE_X),
-      interpolateStops(t, SCROLL_STOPS, POSE_Y),
-      interpolateStops(t, SCROLL_STOPS, POSE_Z)
-    );
-    group.current.position.set(
-      interpolateStops(t, SCROLL_STOPS, POSE_TX) * lateralScale,
-      interpolateStops(t, SCROLL_STOPS, POSE_TY),
-      interpolateStops(t, SCROLL_STOPS, POSE_TZ) * lateralScale
-    );
-    group.current.scale.setScalar(
-      interpolateStops(t, SCROLL_STOPS, POSE_SCALE)
-    );
+    if (group.current) applyPose(group.current, samplePose(scrollProgress.get(), size, mobile));
   }, [mobile, scrollProgress, size]);
 
-  useFrame((state) => {
-    if (!group.current) return;
-    const t = scrollProgress.get();
-
-    const aspect = size.width / Math.max(size.height, 1);
-    // Mobile gets only a sliver of the lateral/depth drift (the layout
-    // stacks vertically there, so there's no side to dodge toward);
-    // desktop scales the drift with how much extra width the window has
-    // relative to the ~16:9 baseline it was tuned against.
-    const lateralScale = mobile
-      ? 0.18
-      : THREE.MathUtils.clamp(aspect / BASE_ASPECT, 0.6, 1.45);
-
-    const targetY = interpolateStops(t, SCROLL_STOPS, POSE_Y);
-    const targetRotZ = interpolateStops(t, SCROLL_STOPS, POSE_Z);
-    const targetRotX = interpolateStops(t, SCROLL_STOPS, POSE_X);
-    const targetTX = interpolateStops(t, SCROLL_STOPS, POSE_TX) * lateralScale;
-    const targetTY = interpolateStops(t, SCROLL_STOPS, POSE_TY);
-    const targetTZ = interpolateStops(t, SCROLL_STOPS, POSE_TZ) * lateralScale;
-    const targetScale = interpolateStops(t, SCROLL_STOPS, POSE_SCALE);
+  useFrame((state, delta) => {
+    const card = group.current;
+    if (!card) return;
+    const pose = samplePose(scrollProgress.get(), size, mobile);
 
     if (paused) {
       // reduced-motion / hidden tab: snap straight to the scroll-dictated
       // pose instead of lerping.
-      group.current.rotation.set(targetRotX, targetY, targetRotZ);
-      group.current.position.set(targetTX, targetTY, targetTZ);
-      group.current.scale.setScalar(targetScale);
+      applyPose(card, pose);
       return;
     }
 
@@ -373,21 +366,23 @@ function GpuCard({
     // a single sway, so the idle motion never looks like it's just looping.
     const swayY = Math.sin(clock * 0.14) * 0.05 + Math.sin(clock * 0.37 + 1.3) * 0.02;
     const swayX = Math.cos(clock * 0.11) * 0.018;
+    const pointerX = mobile ? 0 : state.pointer.x * 4;
+    const pointerPitch = mobile ? 0 : state.pointer.y * -0.04;
 
-    group.current.rotation.y = THREE.MathUtils.lerp(group.current.rotation.y, targetY + swayY, 0.055);
-    group.current.rotation.z = THREE.MathUtils.lerp(group.current.rotation.z, targetRotZ, 0.055);
-    let pitch = targetRotX + swayX;
-    if (!mobile) pitch += state.pointer.y * -0.04;
-    group.current.rotation.x = THREE.MathUtils.lerp(group.current.rotation.x, pitch, 0.055);
-
-    let tx = targetTX;
-    if (!mobile) tx += state.pointer.x * 4;
-    group.current.position.x = THREE.MathUtils.lerp(group.current.position.x, tx, 0.045);
-    group.current.position.y = THREE.MathUtils.lerp(group.current.position.y, targetTY, 0.045);
-    group.current.position.z = THREE.MathUtils.lerp(group.current.position.z, targetTZ, 0.045);
-    group.current.scale.setScalar(
-      THREE.MathUtils.lerp(group.current.scale.x, targetScale, 0.045)
+    const { lerp } = THREE.MathUtils;
+    const turn = smoothing(0.055, delta);
+    const drift = smoothing(0.045, delta);
+    card.rotation.set(
+      lerp(card.rotation.x, pose.rotX + swayX + pointerPitch, turn),
+      lerp(card.rotation.y, pose.rotY + swayY, turn),
+      lerp(card.rotation.z, pose.rotZ, turn)
     );
+    card.position.set(
+      lerp(card.position.x, pose.x + pointerX, drift),
+      lerp(card.position.y, pose.y, drift),
+      lerp(card.position.z, pose.z, drift)
+    );
+    card.scale.setScalar(lerp(card.scale.x, pose.scale, drift));
   });
 
   return (
@@ -419,7 +414,7 @@ export default function GpuModel({
     <div className={className}>
       <Canvas
         dpr={[1, mobile ? 1.5 : 2]}
-        camera={{ position: [0, 0.3, POSE_ZOOM[0]], fov: 32 }}
+        camera={{ position: [0, 0.3, POSE_ZOOM[0]], fov: BASE_FOV }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         frameloop={paused ? "demand" : "always"}
       >
