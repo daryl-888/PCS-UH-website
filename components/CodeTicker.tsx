@@ -58,7 +58,7 @@ export default function CodeTicker({ className, reverse = false }: CodeTickerPro
         {items.map((line, i) => (
           <span key={i} className="flex shrink-0 items-center gap-12">
             {highlightLine(line)}
-            <span className="text-gpu/50">{"//"}</span>
+            <span className="text-gpu/50">//</span>
           </span>
         ))}
       </div>

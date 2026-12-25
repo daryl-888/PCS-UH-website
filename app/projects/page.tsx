@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
 import SiteChrome from "@/components/SiteChrome";
-import PageHeader from "@/components/PageHeader";
-import ButtonLink from "@/components/ButtonLink";
 import TerminalCard from "@/components/TerminalCard";
 import Reveal from "@/components/Reveal";
 import Projects from "@/components/Projects";
-import { contactMailto } from "@/data/nav";
+import { CONTACT_EMAIL } from "@/data/nav";
 
 export const metadata: Metadata = {
-  title: "Projects",
+  title: "Projects — UH PCS",
   description:
     "The full UH PCS project gallery — GPU kernels, emulators, and simulations built by members.",
 };
@@ -16,11 +14,24 @@ export const metadata: Metadata = {
 export default function ProjectsPage() {
   return (
     <SiteChrome>
-      <PageHeader
-        eyebrow="PROJECTS"
-        title="See what we've built."
-        lead="GPU kernels, emulators, and simulations — built to be studied, forked, and shown."
-      />
+      <section className="relative pb-8 pt-36 md:pt-44">
+        <div className="mx-auto max-w-site px-4 sm:px-6 lg:px-10">
+          <Reveal>
+            <p className="font-mono text-[11px] tracking-[0.3em] text-gpu">
+              /// PROJECTS
+            </p>
+            <h1 className="mt-4 max-w-2xl font-display text-4xl font-bold uppercase leading-tight tracking-tight text-textPrimary sm:text-5xl md:text-6xl">
+              See what we&apos;ve built.
+            </h1>
+          </Reveal>
+          <Reveal delay={0.08}>
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-textSecondary">
+              GPU kernels, emulators, and simulations — built to be studied,
+              forked, and shown.
+            </p>
+          </Reveal>
+        </div>
+      </section>
 
       <Projects />
 
@@ -48,9 +59,14 @@ export default function ProjectsPage() {
                 Members can propose projects for the pool — email a short
                 pitch and we&apos;ll help you scope it.
               </p>
-              <ButtonLink href={contactMailto("UH PCS Project Submission")} className="mt-6">
+              <a
+                href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
+                  "UH PCS Project Submission"
+                )}`}
+                className="mt-6 inline-flex items-center justify-center rounded-md border border-lineActive bg-gpu px-5 py-3 font-mono text-xs font-medium uppercase tracking-[0.16em] text-obsidian transition-all hover:bg-mint hover:shadow-glowStrong"
+              >
                 Submit a Project
-              </ButtonLink>
+              </a>
             </TerminalCard>
           </Reveal>
         </div>

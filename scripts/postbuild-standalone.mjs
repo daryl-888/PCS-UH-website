@@ -1,7 +1,7 @@
 // Copies the static assets Next.js' standalone output doesn't include on
 // its own (.next/static and public/) into .next/standalone, so the
 // standalone server can serve them without the full project checkout.
-// Required by the Azure App Service deploy; harmless
+// Required by Azure Static Web Apps' hybrid Next.js deploy; harmless
 // no-op on hosts (Vercel) that ignore .next/standalone entirely.
 import { cpSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";

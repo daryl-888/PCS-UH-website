@@ -70,9 +70,8 @@ export default function DecodeText({
   }, [inView, reduced, text, speed, delay]);
 
   return (
-    <span ref={ref} className={cn("inline-block", className)}>
-      <span className="sr-only">{text}</span>
-      <span aria-hidden>{display}</span>
+    <span ref={ref} className={cn("inline-block", className)} aria-label={text}>
+      {display}
     </span>
   );
 }

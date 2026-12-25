@@ -2,7 +2,6 @@
 
 import { motion } from "framer-motion";
 import { type LucideIcon } from "lucide-react";
-import Tag from "@/components/Tag";
 import TerminalCard from "@/components/TerminalCard";
 
 type OfferNodeProps = {
@@ -65,12 +64,12 @@ export default function OfferNode({
 
           <div className="mt-5 flex flex-wrap gap-1.5">
             {chips.map((chip) => (
-              <Tag
+              <span
                 key={chip}
-                className="border-line/70 bg-obsidian/60 text-[9px] tracking-[0.14em] text-textMuted"
+                className="rounded-sm border border-line/70 bg-obsidian/60 px-2 py-0.5 font-mono text-[9px] tracking-[0.14em] text-textMuted"
               >
                 {chip}
-              </Tag>
+              </span>
             ))}
           </div>
 

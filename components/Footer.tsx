@@ -13,7 +13,6 @@ import {
   LINKEDIN_URL,
   INSTAGRAM_URL,
   CONTACT_EMAIL,
-  contactMailto,
 } from "@/data/nav";
 
 const systemStats = [
@@ -28,7 +27,7 @@ const socials = [
   { label: "Discord", href: DISCORD_URL, icon: MessagesSquare },
   { label: "LinkedIn", href: LINKEDIN_URL, icon: Linkedin },
   { label: "Instagram", href: INSTAGRAM_URL, icon: Instagram },
-].flatMap(({ href, ...social }) => (href ? [{ ...social, href }] : []));
+];
 
 export default function Footer() {
   return (
@@ -62,7 +61,7 @@ export default function Footer() {
             graphics, and scientific computing — one kernel at a time.
           </p>
           <a
-            href={contactMailto()}
+            href={`mailto:${CONTACT_EMAIL}`}
             className="mt-5 inline-flex items-center gap-2 font-mono text-xs text-textSecondary transition-colors hover:text-mint"
           >
             <Mail className="h-3.5 w-3.5 text-gpu" aria-hidden />

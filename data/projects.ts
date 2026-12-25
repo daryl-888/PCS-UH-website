@@ -15,13 +15,6 @@ export type Project = {
   featured: boolean;
 };
 
-export const projectStatusTone: Record<Project["status"], "green" | "cyan" | "amber"> = {
-  Deployed: "green",
-  "Workshop Ready": "cyan",
-  Optimizing: "amber",
-  Prototype: "amber",
-};
-
 export const projects: Project[] = [
   {
     id: "PRJ-001",
@@ -32,7 +25,7 @@ export const projects: Project[] = [
     difficulty: "Beginner",
     description:
       "A cycle-accurate emulator teaching fetch, decode, execute, and registers.",
-    repo: "https://github.com/daryl-888/DD-Emulated",
+    repo: "https://github.com/daryl-888/DD-Emuluted", // TODO: real repo
     stats: [
       { label: "ISA", value: "16 instructions" },
       { label: "CLOCK", value: "Cycle-accurate" },

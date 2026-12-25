@@ -1,3 +1,5 @@
+"use client";
+
 import { AtSign, Phone } from "lucide-react";
 import SectionLabel from "@/components/SectionLabel";
 import TerminalCard from "@/components/TerminalCard";
@@ -15,7 +17,8 @@ function NodeAvatar({ seed }: { seed: number }) {
     <svg
       viewBox="0 0 60 60"
       className="h-16 w-16"
-      aria-hidden
+      role="img"
+      aria-label="Abstract compute node avatar"
     >
       <rect
         x="1"
@@ -56,7 +59,7 @@ export default function Officers() {
       <div className="mx-auto max-w-site px-4 sm:px-6 lg:px-10">
         <Reveal>
           <SectionLabel
-            code="SEC.01 // MAINTAINERS"
+            code="SEC.05 // MAINTAINERS"
             title="Core Maintainers"
             subtitle="The student engineers keeping the system online."
           />
@@ -95,7 +98,7 @@ export default function Officers() {
                   </div>
                 </dl>
                 <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5">
-                  {officer.contact ? (
+                  {officer.contact !== "#" ? (
                     <a
                       href={`mailto:${officer.contact}`}
                       className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.08em] text-textMuted transition-colors hover:text-mint"

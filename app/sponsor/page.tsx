@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { HandCoins, ArrowUpRight, FileDown, Presentation } from "lucide-react";
 import SiteChrome from "@/components/SiteChrome";
-import PageHeader from "@/components/PageHeader";
-import ButtonLink from "@/components/ButtonLink";
 import SectionLabel from "@/components/SectionLabel";
 import TerminalCard from "@/components/TerminalCard";
 import SponsorTiers from "@/components/SponsorTiers";
@@ -15,10 +14,10 @@ import {
   GIVING_PORTAL_URL,
   SPONSORSHIP_PACKET_URL,
 } from "@/data/sponsorship";
-import { contactMailto } from "@/data/nav";
+import { CONTACT_EMAIL } from "@/data/nav";
 
 export const metadata: Metadata = {
-  title: "Sponsor",
+  title: "Sponsor — UH PCS",
   description:
     "Partner with the UH Parallel Computing Society — sponsorship tiers, market impact, and how to give.",
 };
@@ -26,34 +25,52 @@ export const metadata: Metadata = {
 export default function SponsorPage() {
   return (
     <SiteChrome>
-      <PageHeader
-        eyebrow="SPONSOR"
-        title="Partner with PCS."
-        lead="Building the next generation of parallel computing engineers — GPU programming, CUDA, AI acceleration, HPC, and systems."
-      >
-        <Reveal delay={0.08}>
-          <p className="mt-4 max-w-xl border-l-2 border-gpu/50 pl-4 text-sm italic leading-relaxed text-textMuted">
-            &ldquo;UH PCS was founded with a simple mission: to prepare the
-            next generation of engineers... we created UH PCS to bridge
-            that gap.&rdquo;
-            <span className="mt-1 block not-italic font-mono text-[10px] uppercase tracking-[0.18em] text-textMuted">
-              — Daryl Alfaro, President
-            </span>
-          </p>
-        </Reveal>
-        <Reveal delay={0.14}>
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <ButtonLink href={SPONSORSHIP_PACKET_URL} newTab>
-              <FileDown className="h-4 w-4" aria-hidden />
-              Request Sponsorship Packet
-            </ButtonLink>
-            <ButtonLink href={contactMailto("UH PCS Workshop Hosting")} variant="secondary">
-              <Presentation className="h-4 w-4" aria-hidden />
-              Host a Workshop
-            </ButtonLink>
-          </div>
-        </Reveal>
-      </PageHeader>
+      <section className="relative pb-8 pt-36 md:pt-44">
+        <div className="mx-auto max-w-site px-4 sm:px-6 lg:px-10">
+          <Reveal>
+            <p className="font-mono text-[11px] tracking-[0.3em] text-gpu">
+              /// SPONSOR
+            </p>
+            <h1 className="mt-4 max-w-2xl font-display text-4xl font-bold uppercase leading-tight tracking-tight text-textPrimary sm:text-5xl md:text-6xl">
+              Partner with PCS.
+            </h1>
+          </Reveal>
+          <Reveal delay={0.08}>
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-textSecondary">
+              Building the next generation of parallel computing engineers —
+              GPU programming, CUDA, AI acceleration, HPC, and systems.
+            </p>
+            <p className="mt-4 max-w-xl border-l-2 border-gpu/50 pl-4 text-sm italic leading-relaxed text-textMuted">
+              &ldquo;UH PCS was founded with a simple mission: to prepare the
+              next generation of engineers... we created UH PCS to bridge
+              that gap.&rdquo;
+              <span className="mt-1 block not-italic font-mono text-[10px] uppercase tracking-[0.18em] text-textMuted">
+                — Daryl Alfaro, President
+              </span>
+            </p>
+          </Reveal>
+          <Reveal delay={0.14}>
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <a
+                href={SPONSORSHIP_PACKET_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 rounded-md border border-lineActive bg-gpu px-5 py-3 font-mono text-xs font-medium uppercase tracking-[0.16em] text-obsidian transition-all hover:bg-mint hover:shadow-glowStrong"
+              >
+                <FileDown className="h-4 w-4" aria-hidden />
+                Request Sponsorship Packet
+              </a>
+              <a
+                href={`mailto:${CONTACT_EMAIL}?subject=UH%20PCS%20Workshop%20Hosting`}
+                className="flex items-center gap-2 rounded-md border border-line px-5 py-3 font-mono text-xs uppercase tracking-[0.16em] text-textPrimary transition-all hover:border-lineActive hover:text-mint"
+              >
+                <Presentation className="h-4 w-4" aria-hidden />
+                Host a Workshop
+              </a>
+            </div>
+          </Reveal>
+        </div>
+      </section>
 
       {/* market impact stats */}
       <section
@@ -178,15 +195,15 @@ export default function SponsorPage() {
                   </li>
                 ))}
               </ol>
-              <ButtonLink
+              <a
                 href={GIVING_PORTAL_URL}
-                variant="subtle"
-                size="sm"
-                className="mt-6"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-6 inline-flex items-center gap-2 rounded-md border border-lineActive bg-gpu/12 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-mint transition-all hover:bg-gpu/25 hover:shadow-glow"
               >
                 Open Giving Portal
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-              </ButtonLink>
+              </a>
             </TerminalCard>
           </Reveal>
         </div>
@@ -215,10 +232,13 @@ export default function SponsorPage() {
                 Reach the officer team directly — the President, Senior VP,
                 and Technical leads are listed on the officer board.
               </p>
-              <ButtonLink href="/about#officers" variant="subtle" size="sm" className="mt-6">
+              <Link
+                href="/about#officers"
+                className="mt-6 inline-flex items-center gap-2 rounded-md border border-lineActive bg-gpu/12 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-mint transition-all hover:bg-gpu/25 hover:shadow-glow"
+              >
                 Meet the Officer Team
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-              </ButtonLink>
+              </Link>
             </TerminalCard>
           </Reveal>
         </div>

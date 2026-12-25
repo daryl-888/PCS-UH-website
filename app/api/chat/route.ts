@@ -1,20 +1,16 @@
-import { CHAT_UNAVAILABLE_MESSAGE, parseChatMessages } from "@/lib/chat";
-
 export const runtime = "nodejs";
 
 const CHAT_BACKEND_URL = process.env.CHAT_BACKEND_URL ?? "https://chat.uh-pcs.org";
 const CHAT_SHARED_SECRET = process.env.CHAT_SHARED_SECRET;
 
-/** How long the backend gets to start answering (it may need to load a model). */
-const RESPONSE_TIMEOUT_MS = 60_000;
-
-const TEXT_HEADERS = {
-  "Content-Type": "text/plain; charset=utf-8",
-  "Cache-Control": "no-store",
-};
+const UNAVAILABLE_MESSAGE =
+  "Sorry — the AI backend is unreachable right now. Email contact@uh-pcs.org.";
 
 function unavailable() {
-  return new Response(CHAT_UNAVAILABLE_MESSAGE, { status: 502, headers: TEXT_HEADERS });
+  return new Response(UNAVAILABLE_MESSAGE, {
+    status: 502,
+    headers: { "Content-Type": "text/plain; charset=utf-8" },
+  });
 }
 
 /**
@@ -31,37 +27,28 @@ export async function POST(request: Request) {
     return Response.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const messages = parseChatMessages(body);
-  if (!messages) {
-    return Response.json({ error: "Invalid messages" }, { status: 400 });
-  }
-
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (CHAT_SHARED_SECRET) {
     headers["X-PCS-Internal-Key"] = CHAT_SHARED_SECRET;
   }
 
-  // The timeout covers only the wait for the first response, not the whole
-  // stream; a visitor closing the page cancels the upstream generation.
-  const timeout = new AbortController();
-  const timer = setTimeout(() => timeout.abort(), RESPONSE_TIMEOUT_MS);
-
+  let upstream: Response;
   try {
-    const upstream = await fetch(`${CHAT_BACKEND_URL}/api/chat`, {
+    upstream = await fetch(`${CHAT_BACKEND_URL}/api/chat`, {
       method: "POST",
       headers,
-      body: JSON.stringify({ messages }),
-      signal: AbortSignal.any([request.signal, timeout.signal]),
+      body: JSON.stringify(body),
     });
-    if (!upstream.ok || !upstream.body) {
-      console.error("[chat] backend responded with", upstream.status);
-      return unavailable();
-    }
-    return new Response(upstream.body, { status: 200, headers: TEXT_HEADERS });
-  } catch (error) {
-    if (!request.signal.aborted) console.error("[chat] backend unreachable:", error);
+  } catch {
     return unavailable();
-  } finally {
-    clearTimeout(timer);
   }
+
+  if (!upstream.ok || !upstream.body) {
+    return unavailable();
+  }
+
+  return new Response(upstream.body, {
+    status: 200,
+    headers: { "Content-Type": "text/plain; charset=utf-8" },
+  });
 }

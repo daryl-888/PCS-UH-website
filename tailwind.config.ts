@@ -26,10 +26,10 @@ const config: Config = {
         lineActive: "rgba(16, 185, 129, 0.55)",
       },
       fontFamily: {
-        sans: ["var(--font-sans)", "sans-serif"],
-        display: ["var(--font-display)", "sans-serif"],
-        hero: ["var(--font-hero)", "sans-serif"],
-        mono: ["var(--font-mono)", "monospace"],
+        sans: ["var(--font-sans)", "Inter", "sans-serif"],
+        display: ["var(--font-display)", "Chakra Petch", "sans-serif"],
+        hero: ["var(--font-hero)", "Orbitron", "sans-serif"],
+        mono: ["var(--font-mono)", "JetBrains Mono", "monospace"],
       },
       maxWidth: {
         site: "1440px",
@@ -49,8 +49,12 @@ const config: Config = {
       animation: {
         "pulse-dot": "pulseDot 2.2s ease-in-out infinite",
         "grid-pan": "gridPan 24s linear infinite",
+        "beam-x": "beamX 2.6s ease-in-out infinite",
+        "scan-y": "scanY 3.4s ease-in-out infinite",
         marquee: "marquee 32s linear infinite",
         "marquee-y": "marqueeY 22s linear infinite",
+        blink: "blink 1.1s step-end infinite",
+        flicker: "flicker 5s linear infinite",
       },
       keyframes: {
         pulseDot: {
@@ -61,6 +65,14 @@ const config: Config = {
           "0%": { backgroundPosition: "0 0" },
           "100%": { backgroundPosition: "48px 48px" },
         },
+        beamX: {
+          "0%": { transform: "translateX(-120%)" },
+          "60%, 100%": { transform: "translateX(320%)" },
+        },
+        scanY: {
+          "0%": { top: "-10%" },
+          "60%, 100%": { top: "110%" },
+        },
         marquee: {
           "0%": { transform: "translateX(0)" },
           "100%": { transform: "translateX(-50%)" },
@@ -68,6 +80,15 @@ const config: Config = {
         marqueeY: {
           "0%": { transform: "translateY(0)" },
           "100%": { transform: "translateY(-50%)" },
+        },
+        blink: {
+          "0%, 100%": { opacity: "1" },
+          "50%": { opacity: "0" },
+        },
+        flicker: {
+          "0%, 97%, 100%": { opacity: "1" },
+          "98%": { opacity: "0.82" },
+          "99%": { opacity: "0.94" },
         },
       },
     },

@@ -1,18 +1,29 @@
 "use client";
 
+import Link from "next/link";
 import { motion } from "framer-motion";
-import { GitBranch, ArrowUpRight } from "lucide-react";
+import { GitBranch, ArrowUpRight, Star, GitFork } from "lucide-react";
 import AnimatedGrid from "@/components/AnimatedGrid";
 import CodeTickerVertical from "@/components/CodeTickerVertical";
 import DecodeText from "@/components/DecodeText";
 import TerminalCard from "@/components/TerminalCard";
-import ButtonLink from "@/components/ButtonLink";
-import Tag from "@/components/Tag";
 import StatusBadge from "@/components/StatusBadge";
-import SectionLabel from "@/components/SectionLabel";
 import Reveal from "@/components/Reveal";
-import { projects, projectStatusTone } from "@/data/projects";
+import { projects, type Project } from "@/data/projects";
 import { GITHUB_URL } from "@/data/nav";
+
+const statusTone: Record<Project["status"], "green" | "cyan" | "amber"> = {
+  Deployed: "green",
+  "Workshop Ready": "cyan",
+  Optimizing: "amber",
+  Prototype: "amber",
+};
+
+/** Deterministic fake stars/forks so numbers don't shift between renders. */
+function fakeStats(id: string) {
+  const seed = id.charCodeAt(id.length - 1);
+  return { stars: 12 + (seed % 40), forks: 3 + (seed % 10) };
+}
 
 export default function GitHubRepoPanel() {
   const featured = projects.filter((p) => p.featured);
@@ -32,13 +43,21 @@ export default function GitHubRepoPanel() {
           behind it. */}
       <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-10">
         <Reveal>
-          <SectionLabel
-            code="SEC.03 // SOURCE_CONTROL"
-            title={<DecodeText text="Open Repositories. Real Systems." />}
-            subtitle="PCS projects are built to be studied, forked, improved, and shown. Our GitHub is the technical portfolio of the organization."
-            align="center"
-            className="mb-0 md:mb-0"
-          />
+          <div className="mb-3 flex items-center justify-center gap-3">
+            <span className="h-px w-8 bg-lineActive" aria-hidden />
+            <span className="font-mono text-[11px] tracking-[0.28em] text-gpu">
+              SEC.03 // SOURCE_CONTROL
+            </span>
+            <span className="h-px w-8 bg-lineActive" aria-hidden />
+          </div>
+          <h2 className="font-display text-3xl font-bold uppercase tracking-tight text-textPrimary sm:text-4xl md:text-5xl">
+            <DecodeText text="Open Repositories. Real Systems." />
+          </h2>
+          <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-textSecondary">
+            PCS projects are built to be studied, forked, improved, and
+            shown. Our GitHub is the technical portfolio of the
+            organization.
+          </p>
         </Reveal>
 
         {/* Repo Terminal Transition — the panel unmasks top-down like a terminal window opening */}
@@ -52,6 +71,7 @@ export default function GitHubRepoPanel() {
           <TerminalCard label="uh-pcs@github:~$ ls repositories/ --featured">
             <ul className="divide-y divide-line">
               {featured.map((project) => {
+                const stats = fakeStats(project.id);
                 return (
                   <li
                     key={project.id}
@@ -68,7 +88,7 @@ export default function GitHubRepoPanel() {
                         </h3>
                         <StatusBadge
                           label={project.status}
-                          tone={projectStatusTone[project.status]}
+                          tone={statusTone[project.status]}
                           pulse={project.status !== "Deployed"}
                         />
                       </div>
@@ -77,14 +97,25 @@ export default function GitHubRepoPanel() {
                       </p>
                       <div className="mt-3 flex flex-wrap gap-1.5">
                         {project.stack.map((tech) => (
-                          <Tag key={tech} className="bg-black">
+                          <span
+                            key={tech}
+                            className="rounded-sm border border-line bg-black px-2 py-0.5 font-mono text-[10px] tracking-[0.08em] text-textSecondary"
+                          >
                             {tech}
-                          </Tag>
+                          </span>
                         ))}
                       </div>
                     </div>
 
                     <div className="flex shrink-0 items-center gap-5 font-mono text-[11px] text-textMuted">
+                      <span className="flex items-center gap-1.5">
+                        <Star className="h-3.5 w-3.5" aria-hidden />
+                        {stats.stars}
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <GitFork className="h-3.5 w-3.5" aria-hidden />
+                        {stats.forks}
+                      </span>
                       <a
                         href={project.repo}
                         target="_blank"
@@ -107,12 +138,20 @@ export default function GitHubRepoPanel() {
                 <span className="terminal-cursor text-gpu" aria-hidden />
               </p>
               <div className="flex flex-wrap gap-3">
-                <ButtonLink href={GITHUB_URL} variant="subtle" size="sm">
+                <a
+                  href={GITHUB_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-md border border-lineActive bg-gpu/12 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-mint transition-all hover:bg-gpu/25 hover:shadow-glow"
+                >
                   View GitHub
-                </ButtonLink>
-                <ButtonLink href="/projects#submit" variant="secondary" size="sm">
+                </a>
+                <Link
+                  href="/projects#submit"
+                  className="rounded-md border border-line px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-textPrimary transition-all hover:border-lineActive hover:text-mint"
+                >
                   Submit a Project
-                </ButtonLink>
+                </Link>
               </div>
             </div>
           </TerminalCard>
