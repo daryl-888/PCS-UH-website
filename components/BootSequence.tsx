@@ -53,6 +53,9 @@ export default function BootSequence() {
     const reducedNow = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
+    // Deliberately after mount: the server can't know whether this is a full
+    // page load or what the motion preference is.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (!reducedNow) setShow(true);
   }, []);
 

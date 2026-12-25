@@ -10,11 +10,11 @@ export default function SponsorTiers() {
       <table className="w-full min-w-[560px] border-collapse text-left">
         <thead>
           <tr className="border-b border-line">
-            <th className="p-4 font-mono text-[10px] uppercase tracking-[0.2em] text-textMuted">
+            <th scope="col" className="p-4 font-mono text-[10px] uppercase tracking-[0.2em] text-textMuted">
               Benefit
             </th>
             {sponsorTiers.map((tier) => (
-              <th key={tier.name} className="p-4 text-center">
+              <th key={tier.name} scope="col" className="p-4 text-center">
                 <span className="block font-mono text-[10px] uppercase tracking-[0.24em] text-gpu">
                   {tier.name}
                 </span>
@@ -31,9 +31,9 @@ export default function SponsorTiers() {
               key={row.label}
               className={i % 2 === 1 ? "bg-white/[0.02]" : undefined}
             >
-              <td className="border-t border-line p-4 text-sm text-textSecondary">
+              <th scope="row" className="border-t border-line p-4 text-sm font-normal text-textSecondary">
                 {row.label}
-              </td>
+              </th>
               {row.included.map((included, ti) => (
                 <td key={ti} className="border-t border-line p-4 text-center">
                   {included ? (
@@ -41,6 +41,7 @@ export default function SponsorTiers() {
                   ) : (
                     <Minus className="mx-auto h-4 w-4 text-line" aria-hidden />
                   )}
+                  <span className="sr-only">{included ? "Included" : "Not included"}</span>
                 </td>
               ))}
             </tr>

@@ -1,17 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Cpu, Github, Menu, X, ChevronRight } from "lucide-react";
 import { navLinks, GITHUB_URL, MEMBERSHIP_FORM_URL } from "@/data/nav";
+import ButtonLink from "@/components/ButtonLink";
+import { useModal } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 
 export default function Navbar() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
-  const [open, setOpen] = useState(false);
+  // Remembers which page the menu was opened on, so any navigation —
+  // including the browser's back button — closes it.
+  const [menuPath, setMenuPath] = useState<string | null>(null);
+  const open = menuPath === pathname;
+  const menuRef = useRef<HTMLDivElement>(null);
 
   // Navbar opacity increases once the page scrolls.
   useEffect(() => {
@@ -21,18 +27,16 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Lock body scroll while the command palette is open.
-  useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [open]);
+  const closeMenu = useCallback(() => setMenuPath(null), []);
+  useModal(menuRef, open, closeMenu);
 
-  // Close the mobile menu on route change.
+  // The menu is hidden from `lg` up, so close it there; otherwise it would
+  // keep the page scroll-locked while invisible.
   useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    desktop.addEventListener("change", closeMenu);
+    return () => desktop.removeEventListener("change", closeMenu);
+  }, [closeMenu]);
 
   return (
     <>
@@ -69,6 +73,7 @@ export default function Navbar() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
+                    aria-current={isActive ? "page" : undefined}
                     className={cn(
                       "relative rounded-sm px-3 py-2 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors",
                       isActive
@@ -101,17 +106,17 @@ export default function Navbar() {
             >
               <Github className="h-4 w-4" aria-hidden />
             </a>
-            <a
+            <ButtonLink
               href={MEMBERSHIP_FORM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden rounded-md border border-lineActive bg-gpu/15 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-mint transition-all hover:bg-gpu/25 hover:shadow-glow sm:block"
+              variant="subtle"
+              size="sm"
+              className="hidden sm:inline-flex"
             >
               Become a Member
-            </a>
+            </ButtonLink>
             <button
               type="button"
-              onClick={() => setOpen(true)}
+              onClick={() => setMenuPath(pathname)}
               className="flex h-9 w-9 items-center justify-center rounded-md border border-line text-textPrimary lg:hidden"
               aria-label="Open navigation menu"
               aria-expanded={open}
@@ -126,7 +131,8 @@ export default function Navbar() {
       <AnimatePresence>
         {open && (
           <motion.div
-            className="fixed inset-0 z-[80] flex flex-col bg-obsidian/97 backdrop-blur-xl lg:hidden"
+            ref={menuRef}
+            className="fixed inset-0 z-[80] flex flex-col bg-obsidian/[0.97] backdrop-blur-xl lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -141,7 +147,7 @@ export default function Navbar() {
               </span>
               <button
                 type="button"
-                onClick={() => setOpen(false)}
+                onClick={closeMenu}
                 className="flex h-9 w-9 items-center justify-center rounded-md border border-line text-textPrimary"
                 aria-label="Close navigation menu"
               >
@@ -159,7 +165,7 @@ export default function Navbar() {
                   >
                     <Link
                       href={link.href}
-                      onClick={() => setOpen(false)}
+                      onClick={closeMenu}
                       className="group flex items-center justify-between rounded-md border border-transparent px-4 py-4 transition-colors hover:border-line hover:bg-panel"
                     >
                       <span className="flex items-baseline gap-4">
@@ -180,15 +186,14 @@ export default function Navbar() {
               </ul>
             </nav>
             <div className="border-t border-line px-6 py-5">
-              <a
+              <ButtonLink
                 href={MEMBERSHIP_FORM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setOpen(false)}
-                className="block rounded-md border border-lineActive bg-gpu/15 px-4 py-3 text-center font-mono text-xs uppercase tracking-[0.2em] text-mint"
+                variant="subtle"
+                onClick={closeMenu}
+                className="w-full"
               >
                 Become a Member
-              </a>
+              </ButtonLink>
             </div>
           </motion.div>
         )}

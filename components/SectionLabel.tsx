@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 type SectionLabelProps = {
   code: string;
-  title: string;
+  title: React.ReactNode;
   subtitle?: string;
   className?: string;
   align?: "left" | "center";
@@ -37,7 +37,11 @@ export default function SectionLabel({
         <span className="font-mono text-[11px] tracking-[0.28em] text-gpu">
           {code}
         </span>
-        <span className="h-px flex-1 max-w-24 bg-line" aria-hidden />
+        <span className={cn(
+            "h-px",
+            align === "center" ? "w-8 bg-lineActive" : "max-w-24 flex-1 bg-line"
+          )}
+          aria-hidden />
       </div>
       <h2 className="font-display text-3xl font-bold uppercase tracking-tight text-textPrimary sm:text-4xl md:text-5xl">
         {title}

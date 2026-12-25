@@ -5,14 +5,20 @@ import { AnimatePresence, motion } from "framer-motion";
 import { MessageCircle, Send, X } from "lucide-react";
 import TerminalCard from "@/components/TerminalCard";
 import StatusBadge from "@/components/StatusBadge";
+import {
+  CHAT_UNAVAILABLE_MESSAGE,
+  MAX_HISTORY,
+  MAX_QUESTION_CHARS,
+  type ChatMessage,
+} from "@/lib/chat";
 import { cn } from "@/lib/utils";
 
-type ChatMessage = {
-  role: "user" | "assistant";
-  content: string;
+type DisplayMessage = ChatMessage & {
+  /** shown to the visitor but never sent back as conversation context */
+  failed?: boolean;
 };
 
-const GREETING: ChatMessage = {
+const GREETING: DisplayMessage = {
   role: "assistant",
   content:
     "Hey — I'm the PCS assistant. Ask me about dues, joining, workshops, or events.",
@@ -21,10 +27,11 @@ const GREETING: ChatMessage = {
 /** Site-wide floating "Ask PCS" launcher + chat panel, backed by /api/chat. */
 export default function AskPCS() {
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>([GREETING]);
+  const [messages, setMessages] = useState<DisplayMessage[]>([GREETING]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const logRef = useRef<HTMLDivElement>(null);
+  const requestRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
@@ -39,48 +46,51 @@ export default function AskPCS() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  // Stop an in-flight answer if the widget goes away.
+  useEffect(() => () => requestRef.current?.abort(), []);
+
+  function replaceLast(message: DisplayMessage) {
+    setMessages((prev) => [...prev.slice(0, -1), message]);
+  }
+
   async function send() {
     const content = input.trim();
     if (!content || busy) return;
 
-    const nextMessages: ChatMessage[] = [...messages, { role: "user", content }];
-    setMessages([...nextMessages, { role: "assistant", content: "" }]);
+    const question: DisplayMessage = { role: "user", content };
+    const history = [...messages.filter((m) => !m.failed), question]
+      .slice(-MAX_HISTORY)
+      .map(({ role, content }) => ({ role, content }));
+
+    setMessages([...messages, question, { role: "assistant", content: "" }]);
     setInput("");
     setBusy(true);
+
+    const controller = new AbortController();
+    requestRef.current = controller;
 
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: nextMessages }),
+        body: JSON.stringify({ messages: history }),
+        signal: controller.signal,
       });
-
-      if (!res.body) throw new Error("no response body");
+      if (!res.ok || !res.body) throw new Error(`chat request failed: ${res.status}`);
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
-      let acc = "";
-
+      let answer = "";
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
-        acc += decoder.decode(value, { stream: true });
-        setMessages((prev) => {
-          const copy = [...prev];
-          copy[copy.length - 1] = { role: "assistant", content: acc };
-          return copy;
-        });
+        answer += decoder.decode(value, { stream: true });
+        replaceLast({ role: "assistant", content: answer });
       }
+      if (!answer.trim()) throw new Error("empty chat response");
     } catch {
-      setMessages((prev) => {
-        const copy = [...prev];
-        copy[copy.length - 1] = {
-          role: "assistant",
-          content:
-            "Sorry — the AI backend is unreachable right now. Email contact@uh-pcs.org.",
-        };
-        return copy;
-      });
+      if (controller.signal.aborted) return;
+      replaceLast({ role: "assistant", content: CHAT_UNAVAILABLE_MESSAGE, failed: true });
     } finally {
       setBusy(false);
     }
@@ -110,6 +120,8 @@ export default function AskPCS() {
       <AnimatePresence>
         {open ? (
           <motion.div
+            role="dialog"
+            aria-label="PCS assistant"
             initial={{ opacity: 0, y: 16, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.98 }}
@@ -123,7 +135,10 @@ export default function AskPCS() {
 
               <div
                 ref={logRef}
-                aria-live="polite"
+                role="log"
+                aria-label="Conversation"
+                aria-busy={busy}
+                tabIndex={0}
                 className="flex h-80 flex-col gap-3 overflow-y-auto px-4 py-3"
               >
                 {messages.map((m, i) => (
@@ -153,9 +168,10 @@ export default function AskPCS() {
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Ask about dues, events, workshops…"
                   aria-label="Message"
-                  disabled={busy}
+                  maxLength={MAX_QUESTION_CHARS}
+                  autoFocus
                   className={cn(
-                    "flex-1 rounded-md border border-line bg-black px-3 py-2 font-sans text-sm text-textPrimary",
+                    "min-w-0 flex-1 rounded-md border border-line bg-black px-3 py-2 font-sans text-sm text-textPrimary",
                     "placeholder:text-textMuted focus:border-lineActive focus:outline-none"
                   )}
                 />

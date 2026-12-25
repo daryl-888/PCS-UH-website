@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { ArrowRight, Github } from "lucide-react";
 import AnimatedGrid from "@/components/AnimatedGrid";
+import ButtonLink from "@/components/ButtonLink";
 import CodeTickerVertical from "@/components/CodeTickerVertical";
 import TerminalLabel from "@/components/TerminalLabel";
 import { GITHUB_URL, MEMBERSHIP_FORM_URL } from "@/data/nav";
@@ -25,7 +26,7 @@ const item = {
  * The hero no longer carries its own 3D canvas — the 4090 render is the
  * shared page-level layer from ScrollGpuScene, which starts zoomed in and
  * roughly centered/right behind this section. Copy lives in the LEFT
- * column only (lg:col-span-6) so the card is never covered — the right
+ * column only (lg:col-span-5) so the card is never covered — the right
  * half of the viewport stays clear for it, ringed by HUD labels.
  */
 export default function Hero() {
@@ -62,7 +63,7 @@ export default function Hero() {
               variants={item}
               className="mb-5 font-mono text-[11px] tracking-[0.3em] text-gpu"
             >
-              /// UNIVERSITY OF HOUSTON
+              {"/// UNIVERSITY OF HOUSTON"}
             </motion.p>
 
             <motion.h1
@@ -91,27 +92,17 @@ export default function Hero() {
               variants={item}
               className="mt-9 flex flex-wrap items-center justify-center gap-4 lg:justify-start"
             >
-              <a
-                href={MEMBERSHIP_FORM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex items-center gap-2 rounded-md border border-lineActive bg-gpu px-5 py-3 font-mono text-xs font-medium uppercase tracking-[0.16em] text-obsidian transition-all hover:bg-mint hover:shadow-glowStrong"
-              >
+              <ButtonLink href={MEMBERSHIP_FORM_URL}>
                 Join PCS
                 <ArrowRight
-                  className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                  className="h-4 w-4 transition-transform group-hover/button:translate-x-0.5"
                   aria-hidden
                 />
-              </a>
-              <a
-                href={GITHUB_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-md border border-line px-5 py-3 font-mono text-xs uppercase tracking-[0.16em] text-textPrimary transition-all hover:border-lineActive hover:text-mint"
-              >
+              </ButtonLink>
+              <ButtonLink href={GITHUB_URL} variant="secondary">
                 <Github className="h-4 w-4" aria-hidden />
                 Explore GitHub
-              </a>
+              </ButtonLink>
               <a
                 href="#offer"
                 className="font-mono text-xs uppercase tracking-[0.18em] text-textSecondary transition-colors hover:text-holo"
@@ -120,7 +111,7 @@ export default function Hero() {
               </a>
             </motion.div>
           </motion.div>
-          {/* lg:col-span-6 intentionally left empty — the GPU render shows through here */}
+          {/* remaining columns intentionally left empty — the GPU render shows through here */}
         </div>
       </div>
     </section>

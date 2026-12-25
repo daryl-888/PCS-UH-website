@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import TerminalCard from "@/components/TerminalCard";
-import { roadmapEvents, categoryTone, type RoadmapEvent } from "@/data/roadmap";
+import { categoryTone, events, type PcsEvent } from "@/data/events";
+import { initialCalendarMonth, undatedEvents } from "@/lib/events";
 import { cn } from "@/lib/utils";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -12,17 +13,6 @@ function toISODate(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
     d.getDate()
   ).padStart(2, "0")}`;
-}
-
-/** Defaults the calendar to the month of the first dated roadmap event. */
-function initialMonth(): { year: number; month: number } {
-  const dated = roadmapEvents.find((event) => event.date);
-  if (!dated?.date) {
-    const now = new Date();
-    return { year: now.getFullYear(), month: now.getMonth() };
-  }
-  const [year, month] = dated.date.split("-").map(Number);
-  return { year, month: month - 1 };
 }
 
 /** Full weeks (Sun–Sat) covering `month`, padded with adjacent-month days. */
@@ -48,22 +38,38 @@ function buildWeeks(year: number, month: number) {
   return weeks;
 }
 
-/** Hover target for a single day's event — the popover reads time/location/
- *  description straight off RoadmapEvent, falling back to placeholders
- *  until the club publishes real details for that session. */
-function EventPill({ event }: { event: RoadmapEvent }) {
+/** One event in a day cell. Hovering, focusing or tapping it opens a popover
+ *  with whatever details the club has published so far. */
+function EventPill({
+  event,
+  popoverClassName,
+}: {
+  event: PcsEvent;
+  popoverClassName: string;
+}) {
+  const popoverId = useId();
   return (
     <div className="group/pill relative">
-      <p
-        className="flex cursor-default items-start gap-1 truncate text-[8px] leading-tight text-textSecondary sm:text-[9px]"
+      <button
+        type="button"
+        aria-describedby={popoverId}
+        className="flex w-full items-start gap-1 text-left text-[8px] leading-tight text-textSecondary sm:text-[9px]"
       >
         <span
           className={cn("mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full", categoryTone[event.category])}
           aria-hidden
         />
         <span className="truncate">{event.title}</span>
-      </p>
-      <div className="pointer-events-none absolute left-1/2 top-full z-30 mt-1.5 w-56 -translate-x-1/2 rounded-md border border-lineActive bg-black p-3 opacity-0 shadow-glow transition-opacity duration-150 group-hover/pill:opacity-100">
+      </button>
+      <div
+        id={popoverId}
+        role="tooltip"
+        className={cn(
+          "pointer-events-none invisible absolute z-30 w-56 rounded-md border border-lineActive bg-black p-3 opacity-0 shadow-glow transition-opacity duration-150",
+          "group-focus-within/pill:visible group-focus-within/pill:opacity-100 group-hover/pill:visible group-hover/pill:opacity-100",
+          popoverClassName
+        )}
+      >
         <p className="font-mono text-[10px] tracking-[0.16em] text-gpu">{event.title}</p>
         <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.14em] text-textMuted">
           {event.category}
@@ -78,52 +84,43 @@ function EventPill({ event }: { event: RoadmapEvent }) {
             <dd>{event.location ?? "TBA"}</dd>
           </div>
         </dl>
-        <p className="mt-2 text-[11px] leading-relaxed text-textSecondary">
-          {event.description ?? "Details coming soon."}
-        </p>
+        {event.description ? (
+          <p className="mt-2 text-[11px] leading-relaxed text-textSecondary">
+            {event.description}
+          </p>
+        ) : null}
       </div>
     </div>
   );
 }
 
-/** Navigable month-grid view of the semester roadmap (packet "Timeline of
- *  Events") — hover an event for its detail popover. */
-export default function EventsCalendar() {
-  const initial = useMemo(initialMonth, []);
-  const [year, setYear] = useState(initial.year);
-  const [month, setMonth] = useState(initial.month);
+/** Keeps a popover inside the card, which clips its overflow: align it to
+ *  the near edge in outer columns, and open upward in the last two weeks. */
+function popoverPosition(column: number, week: number, weekCount: number) {
+  return cn(
+    column < 2 ? "left-0" : column > 4 ? "right-0" : "left-1/2 -translate-x-1/2",
+    week >= weekCount - 2 ? "bottom-full mb-1.5" : "top-full mt-1.5"
+  );
+}
 
-  const eventsByDate = useMemo(() => {
-    const map = new Map<string, RoadmapEvent[]>();
-    for (const event of roadmapEvents) {
-      if (!event.date) continue;
-      const list = map.get(event.date) ?? [];
-      list.push(event);
-      map.set(event.date, list);
-    }
-    return map;
-  }, []);
+const eventsByDate = new Map<string, PcsEvent[]>();
+for (const event of events) {
+  if (!event.date) continue;
+  eventsByDate.set(event.date, [...(eventsByDate.get(event.date) ?? []), event]);
+}
 
-  const undated = useMemo(() => roadmapEvents.filter((e) => !e.date), []);
-  const weeks = useMemo(() => buildWeeks(year, month), [year, month]);
-  const todayISO = toISODate(new Date());
+/** Navigable month-grid view of the semester roadmap. `today` (yyyy-mm-dd)
+ *  comes from the server so both renders agree on it. */
+export default function EventsCalendar({ today }: { today: string }) {
+  const [{ year, month }, setView] = useState(() => initialCalendarMonth(today));
+  const undated = undatedEvents(today);
+  const weeks = buildWeeks(year, month);
 
-  const goPrev = () => {
-    if (month === 0) {
-      setYear((y) => y - 1);
-      setMonth(11);
-    } else {
-      setMonth((m) => m - 1);
-    }
-  };
-  const goNext = () => {
-    if (month === 11) {
-      setYear((y) => y + 1);
-      setMonth(0);
-    } else {
-      setMonth((m) => m + 1);
-    }
-  };
+  const shiftMonth = (delta: number) =>
+    setView((view) => {
+      const next = new Date(view.year, view.month + delta, 1);
+      return { year: next.getFullYear(), month: next.getMonth() };
+    });
 
   const monthLabel = new Date(year, month, 1).toLocaleDateString("en-US", {
     month: "long",
@@ -131,22 +128,22 @@ export default function EventsCalendar() {
   });
 
   return (
-    <TerminalCard label="pcs://events/calendar" contentClassName="p-4 pb-10 sm:p-6 sm:pb-12" corners>
+    <TerminalCard label="pcs://events/calendar" contentClassName="p-4 sm:p-6" corners>
       <div className="mb-4 flex items-center justify-between">
         <button
           type="button"
-          onClick={goPrev}
+          onClick={() => shiftMonth(-1)}
           aria-label="Previous month"
           className="grid h-8 w-8 place-items-center rounded-md border border-line text-textSecondary transition-colors hover:border-lineActive hover:text-mint"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden />
         </button>
-        <p className="font-display text-base font-bold text-textPrimary sm:text-lg">
+        <p aria-live="polite" className="font-display text-base font-bold text-textPrimary sm:text-lg">
           {monthLabel}
         </p>
         <button
           type="button"
-          onClick={goNext}
+          onClick={() => shiftMonth(1)}
           aria-label="Next month"
           className="grid h-8 w-8 place-items-center rounded-md border border-line text-textSecondary transition-colors hover:border-lineActive hover:text-mint"
         >
@@ -166,10 +163,10 @@ export default function EventsCalendar() {
         {weeks.flat().map(({ date, inMonth }, i) => {
           const iso = toISODate(date);
           const dayEvents = eventsByDate.get(iso) ?? [];
-          const isToday = iso === todayISO;
+          const isToday = iso === today;
           return (
             <div
-              key={i}
+              key={iso}
               className={cn(
                 "min-h-[58px] rounded-sm border border-line/60 p-1 sm:min-h-[76px] sm:p-1.5",
                 !inMonth && "opacity-30",
@@ -186,7 +183,11 @@ export default function EventsCalendar() {
               </p>
               <div className="mt-1 space-y-0.5">
                 {dayEvents.map((event) => (
-                  <EventPill key={event.id} event={event} />
+                  <EventPill
+                    key={event.id}
+                    event={event}
+                    popoverClassName={popoverPosition(i % 7, Math.floor(i / 7), weeks.length)}
+                  />
                 ))}
               </div>
             </div>

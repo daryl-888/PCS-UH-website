@@ -37,6 +37,37 @@ body {
   color: #e7fff2;
 }
 
+/* Keyframes used by the hand-written classes below. They live here rather
+   than in tailwind.config.ts because Tailwind only emits a keyframe when a
+   matching `animate-*` utility is used in markup. */
+@keyframes beamX {
+  0% {
+    transform: translateX(-120%);
+  }
+  60%,
+  100% {
+    transform: translateX(320%);
+  }
+}
+@keyframes scanY {
+  0% {
+    top: -10%;
+  }
+  60%,
+  100% {
+    top: 110%;
+  }
+}
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* Scrollbar                                                           */
 /* ------------------------------------------------------------------ */
@@ -130,8 +161,7 @@ select {
   opacity: 0;
   transform: translateX(-120%);
 }
-.group:hover .beam,
-.beam-always {
+.group:hover .beam {
   opacity: 1;
   animation: beamX 2.2s ease-in-out infinite;
 }

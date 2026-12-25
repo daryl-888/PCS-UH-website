@@ -8,7 +8,7 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
     <>
       <Scanlines />
       <Navbar />
-      <main>{children}</main>
+      <main id="main" tabIndex={-1} className="outline-none">{children}</main>
       <Footer />
     </>
   );

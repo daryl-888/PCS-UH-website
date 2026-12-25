@@ -5,16 +5,10 @@ import { GitBranch, ArrowUpRight } from "lucide-react";
 import SectionLabel from "@/components/SectionLabel";
 import TerminalCard from "@/components/TerminalCard";
 import Reveal from "@/components/Reveal";
+import Tag from "@/components/Tag";
 import StatusBadge from "@/components/StatusBadge";
-import { projects, type Project } from "@/data/projects";
+import { projects, projectStatusTone, type Project } from "@/data/projects";
 import { cn } from "@/lib/utils";
-
-const statusTone: Record<Project["status"], "green" | "cyan" | "amber"> = {
-  Deployed: "green",
-  "Workshop Ready": "cyan",
-  Optimizing: "amber",
-  Prototype: "amber",
-};
 
 const difficultyTone: Record<Project["difficulty"], "green" | "cyan" | "amber"> = {
   Beginner: "green",
@@ -150,7 +144,7 @@ export default function Projects() {
                     <div className="flex shrink-0 flex-col items-end gap-1.5">
                       <StatusBadge
                         label={project.status}
-                        tone={statusTone[project.status]}
+                        tone={projectStatusTone[project.status]}
                         pulse={project.status !== "Deployed"}
                       />
                       <StatusBadge
@@ -167,17 +161,14 @@ export default function Projects() {
 
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {project.stack.map((tech) => (
-                      <span
-                        key={tech}
-                        className="rounded-sm border border-line bg-graphite px-2 py-0.5 font-mono text-[10px] tracking-[0.08em] text-textSecondary"
-                      >
+                      <Tag key={tech} className="bg-graphite">
                         {tech}
-                      </span>
+                      </Tag>
                     ))}
                   </div>
 
-                  {/* hidden stats revealed on hover */}
-                  <div className="mt-3 grid max-h-0 grid-cols-3 gap-2 overflow-hidden opacity-0 transition-all duration-500 group-hover:max-h-24 group-hover:opacity-100">
+                  {/* stats revealed on hover or keyboard focus; always shown on touch */}
+                  <div className="mt-3 grid max-h-0 grid-cols-3 gap-2 overflow-hidden opacity-0 transition-all duration-500 group-focus-within:max-h-24 group-focus-within:opacity-100 group-hover:max-h-24 group-hover:opacity-100 [@media(hover:none)]:max-h-24 [@media(hover:none)]:opacity-100">
                     {project.stats.map((stat) => (
                       <div
                         key={stat.label}
@@ -196,7 +187,7 @@ export default function Projects() {
                   <div className="mt-auto flex items-center justify-between border-t border-line pt-4">
                     <span className="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.16em] text-textMuted">
                       <GitBranch className="h-3.5 w-3.5" aria-hidden />
-                      github.com/uh-pcs
+                      {project.repo.replace("https://", "")}
                     </span>
                     <a
                       href={project.repo}
